@@ -1,0 +1,10 @@
+import {waste} from '../data/waste';
+export const Card=({className='',...p})=><div className={`card ${className}`} {...p}/>;
+export const Button=({alt,className='',...p})=><button type="button" className={`btn ${alt?'btn-alt':''} ${className}`} {...p}/>;
+export const Badge=({c})=><span className="rounded bg-mint px-2 py-1 text-xs font-semibold text-leaf">{waste[c]?.name||c}</span>;
+export const Spinner=()=><span role="status" aria-label="Loading" className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"/>;
+export const ErrorMessage=({children})=><p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">{children}</p>;
+export const EmptyState=({children})=><Card className="py-12 text-center text-ink/70">{children}</Card>;
+export const StatCard=({label,value})=><Card><p className="text-sm text-ink/60">{label}</p><p className="text-3xl font-extrabold">{value}</p></Card>;
+export const ChartCard=({title,children})=><Card><h2 className="mb-3">{title}</h2><div className="h-64">{children}</div></Card>;
+export const Modal=({title,onCancel,onConfirm})=><div className="fixed inset-0 z-40 grid place-items-center bg-ink/60 p-4" onKeyDown={e=>e.key==='Escape'&&onCancel()}><div role="dialog" aria-modal="true" aria-label={title} className="card w-full max-w-sm"><h2>{title}</h2><p className="my-3 text-sm">This cannot be undone.</p><div className="flex justify-end gap-2"><Button alt autoFocus onClick={onCancel}>Cancel</Button><Button onClick={onConfirm}>Delete</Button></div></div></div>;
