@@ -1,12 +1,49 @@
-import {useRef,useState,useEffect} from 'react';import {Upload,Camera} from 'lucide-react';import {Button} from './ui';
+import {useEffect,useRef,useState} from 'react';
+import {Camera,Upload,X} from 'lucide-react';
+import {Button} from './ui';
+
 const TYPES=['image/jpeg','image/png','image/webp'];
-export default function ImageUploader({onFile,onError}){const input=useRef(),video=useRef();const [stream,setStream]=useState(null);
-useEffect(()=>{if(stream&&video.current)video.current.srcObject=stream;return()=>stream?.getTracks().forEach(t=>t.stop())},[stream]);
-const pick=f=>{if(!f)return;if(!TYPES.includes(f.type))return onError('Use a JPG, PNG or WEBP image.');if(f.size>10*1024*1024)return onError('The image must be 10 MB or smaller.');onError('');onFile(f)};
-const open=async()=>{try{setStream(await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}))}catch{onError('Camera unavailable. Allow access or choose a file.')}};
-const snap=()=>{const v=video.current;if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>{setStream(null);pick(new File([b],'capture.jpg',{type:'image/jpeg'}))},'image/jpeg',.9)};
-if(stream)return <div className="card"><video ref={video} autoPlay playsInline muted className="w-full rounded-lg"/><div className="mt-3 flex gap-2"><Button onClick={snap}>Take photo</Button><Button alt onClick={()=>setStream(null)}>Cancel</Button></div></div>;
-return <div onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();pick(e.dataTransfer.files[0])}} className="rounded-xl border-2 border-dashed border-leaf/40 bg-white p-12 text-center">
-<Upload className="mx-auto mb-3 text-leaf"/><h2 className="text-xl">Drop a photo of one item</h2><p className="mb-5 text-sm text-ink/60">JPG, PNG or WEBP, up to 10 MB</p>
-<input ref={input} type="file" hidden accept={TYPES.join()} onChange={e=>{pick(e.target.files[0]);e.target.value=''}}/>
-<div className="flex justify-center gap-2"><Button onClick={()=>input.current.click()}>Choose file</Button><Button alt onClick={open}><Camera size={16}/>Use camera</Button></div></div>}
+
+export default function ImageUploader({onFile,onError}) {
+ const input=useRef(),video=useRef();
+ const [stream,setStream]=useState(null),[dragging,setDragging]=useState(false);
+ useEffect(()=>{
+  if(stream&&video.current)video.current.srcObject=stream;
+  return()=>stream?.getTracks().forEach(track=>track.stop());
+ },[stream]);
+ const pick=file=>{
+  if(!file)return;
+  if(!TYPES.includes(file.type))return onError('Use a JPG, PNG or WEBP image.');
+  if(file.size>10*1024*1024)return onError('The image must be 10 MB or smaller.');
+  onError('');
+  onFile(file);
+ };
+ const open=async()=>{
+  try{setStream(await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}))}
+  catch{onError('Camera unavailable. Allow access or choose a file.')}
+ };
+ const snap=()=>{
+  const source=video.current;
+  if(!source?.videoWidth)return;
+  const canvas=document.createElement('canvas');
+  canvas.width=source.videoWidth;
+  canvas.height=source.videoHeight;
+  canvas.getContext('2d').drawImage(source,0,0);
+  canvas.toBlob(blob=>{
+   setStream(null);
+   pick(new File([blob],'capture.jpg',{type:'image/jpeg'}));
+  },'image/jpeg',.9);
+ };
+ if(stream)return <div className="overflow-hidden rounded-2xl border border-ink/10 bg-forest p-4">
+  <video ref={video} autoPlay playsInline muted className="aspect-video w-full rounded-xl bg-ink object-cover"/>
+  <div className="mt-4 flex flex-wrap gap-2"><Button lime onClick={snap}><Camera size={16}/>Take photo</Button><Button alt onClick={()=>setStream(null)}><X size={16}/>Cancel</Button></div>
+ </div>;
+ return <div onDragEnter={e=>{e.preventDefault();setDragging(true)}} onDragOver={e=>e.preventDefault()} onDragLeave={e=>{e.preventDefault();setDragging(false)}} onDrop={e=>{e.preventDefault();setDragging(false);pick(e.dataTransfer.files[0])}} className={`surface-grid rounded-2xl border-2 border-dashed p-8 text-center transition sm:p-12 ${dragging?'border-leaf bg-mist':'border-leaf/25 bg-white'}`}>
+  <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-mist text-leaf"><Upload className="h-7 w-7"/></div>
+  <h2 className="mt-5 text-xl">Drop one waste item here</h2>
+  <p className="mx-auto mt-2 max-w-md text-sm text-muted">Use a bright, focused photo with the item isolated from the background for the clearest result.</p>
+  <p className="mt-3 text-xs font-bold uppercase tracking-widest text-muted">JPG, PNG or WEBP · Up to 10 MB</p>
+  <input ref={input} type="file" hidden accept={TYPES.join()} onChange={e=>{pick(e.target.files[0]);e.target.value=''}}/>
+  <div className="mt-6 flex flex-wrap justify-center gap-3"><Button onClick={()=>input.current.click()}><Upload size={16}/>Browse image</Button><Button alt onClick={open}><Camera size={16}/>Use camera</Button></div>
+ </div>;
+}

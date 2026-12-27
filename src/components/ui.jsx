@@ -1,10 +1,14 @@
+import {AlertCircle,CheckCircle2,Info} from 'lucide-react';
 import {waste} from '../data/waste';
-export const Card=({className='',...p})=><div className={`card ${className}`} {...p}/>;
-export const Button=({alt,className='',...p})=><button type="button" className={`btn ${alt?'btn-alt':''} ${className}`} {...p}/>;
-export const Badge=({c})=><span className="rounded bg-mint px-2 py-1 text-xs font-semibold text-leaf">{waste[c]?.name||c}</span>;
+
+export const Card=({className='',...props})=><div className={`card ${className}`} {...props}/>;
+export const Button=({alt,lime,className='',...props})=><button type="button" className={`btn ${alt?'btn-alt':''} ${lime?'btn-lime':''} ${className}`} {...props}/>;
+export const Badge=({c})=><span className="inline-flex rounded-full bg-mist px-3 py-1 text-xs font-extrabold text-leaf">{waste[c]?.name||c}</span>;
 export const Spinner=()=><span role="status" aria-label="Loading" className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"/>;
-export const ErrorMessage=({children})=><p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">{children}</p>;
-export const EmptyState=({children})=><Card className="py-12 text-center text-ink/70">{children}</Card>;
-export const StatCard=({label,value})=><Card><p className="text-sm text-ink/60">{label}</p><p className="text-3xl font-extrabold">{value}</p></Card>;
-export const ChartCard=({title,children})=><Card><h2 className="mb-3">{title}</h2><div className="h-64">{children}</div></Card>;
-export const Modal=({title,onCancel,onConfirm})=><div className="fixed inset-0 z-40 grid place-items-center bg-ink/60 p-4" onKeyDown={e=>e.key==='Escape'&&onCancel()}><div role="dialog" aria-modal="true" aria-label={title} className="card w-full max-w-sm"><h2>{title}</h2><p className="my-3 text-sm">This cannot be undone.</p><div className="flex justify-end gap-2"><Button alt autoFocus onClick={onCancel}>Cancel</Button><Button onClick={onConfirm}>Delete</Button></div></div></div>;
+export const ErrorMessage=({children})=><p role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0"/><span>{children}</span></p>;
+export const SuccessMessage=({children})=><p role="status" className="flex items-start gap-2 rounded-xl border border-leaf/20 bg-mist p-4 text-sm text-forest"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0"/><span>{children}</span></p>;
+export const InfoMessage=({children})=><p className="flex items-start gap-2 rounded-xl bg-mist p-4 text-sm text-forest"><Info className="mt-0.5 h-4 w-4 shrink-0"/><span>{children}</span></p>;
+export const EmptyState=({icon:Icon,children})=><Card className="py-14 text-center"><div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-mist text-leaf">{Icon&&<Icon/>}</div><div className="text-muted">{children}</div></Card>;
+export const StatCard=({label,value,icon:Icon,detail})=><Card className="card-hover"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold text-muted">{label}</p><p className="mt-2 text-3xl font-extrabold text-ink">{value}</p>{detail&&<p className="mt-1 text-xs text-muted">{detail}</p>}</div>{Icon&&<div className="grid h-11 w-11 place-items-center rounded-xl bg-mist text-leaf"><Icon className="h-5 w-5"/></div>}</div></Card>;
+export const ChartCard=({title,subtitle,children})=><Card className="p-6"><div className="mb-5"><h2 className="text-lg">{title}</h2>{subtitle&&<p className="mt-1 text-xs text-muted">{subtitle}</p>}</div><div className="h-72">{children}</div></Card>;
+export const Modal=({title,onCancel,onConfirm})=><div className="fixed inset-0 z-50 grid place-items-center bg-forest/70 p-4 backdrop-blur-sm" onKeyDown={e=>e.key==='Escape'&&onCancel()}><div role="dialog" aria-modal="true" aria-label={title} className="card w-full max-w-sm shadow-lift"><h2 className="text-xl">{title}</h2><p className="my-3 text-sm text-muted">This action cannot be undone.</p><div className="flex justify-end gap-2"><Button alt autoFocus onClick={onCancel}>Cancel</Button><Button onClick={onConfirm}>Delete</Button></div></div></div>;
