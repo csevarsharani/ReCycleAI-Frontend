@@ -1,5 +1,5 @@
 import axios from 'axios';
-const http=axios.create({baseURL:import.meta.env.VITE_API_BASE_URL||'/api/v1',timeout:90000});
+const http=axios.create({baseURL:'/api/v1',timeout:90000});
 http.interceptors.response.use(r=>r.data,e=>Promise.reject(new Error(e.response?.data?.error?.message||'Cannot reach the analysis server.')));
 export const api={
  health:()=>http.get('/health'),
